@@ -1,0 +1,77 @@
+{
+ "title": "夹住底座：侧拉 1 kg",
+ "format": "2.127",
+ "target": 2,
+ "body": "low",
+ "dependsOn": [
+  "low",
+  "mid",
+  "mid2",
+  "top",
+  "mount",
+  "neck",
+  "arm",
+  "spare_arm_2",
+  "head"
+ ],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d1h81ij12166136261:0mlei,8io8f,98vst,ftixl 8e39t tntfp 0.0595 103000 0 0 -53.8 585.8,ojxsz,q7pe1,ruzf1 ewk4k tntfp 0.16 713000 0 0 0.3 538.5,ryhdy,ssfip tjba1 tntfp 0.0583 282000 0 0 -83 598,talwn,uvh73 spz1h tntfp 0.0506 188000 0 0 -215.4 634.5,v46oo g9h6k ojeib 0.149 366000 304.3 118 -1.4 202.7,zjrcu,zs1sa br36a wzhg1 0.452 3040000 77 0 0.3 335",
+  "touchedWhenRun": [1,0,0,0,0],
+  "ranOn": "d1h81ij12166136261z 330257278 1143646143 [0,0,1] 431569035 30"
+ },
+ "partBox": [
+  [-51.97,-49.92,0],
+  [51.97,50.6,208]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "上端",
+   "faces": [
+    "body flat [0,0,1] from [-44.64,-33.89,154] to [44.64,33.89,154] 0t7z-lpm3-10-@c1ly"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "左上前",
+   "faces": [
+    "cave flat [1,0,-0.04] from [-49.57,-31.98,0.6] to [-43.41,31.98,141] 0t7z-lpm3-93-@s87m"
+   ],
+   "spot": [-47.62,-26,45],
+   "newtons": [-61.8,0,0],
+   "supports": false
+  },
+  {
+   "name": "左上后",
+   "faces": [
+    "cave flat [1,0,-0.04] from [-49.57,-31.98,0.6] to [-43.41,31.98,141] 0t7z-lpm3-93-@s87m"
+   ],
+   "spot": [-47.62,26,45],
+   "newtons": [-61.8,0,0],
+   "supports": false
+  },
+  {
+   "name": "右下前",
+   "faces": [
+    "cave flat [-1,0,-0.04] from [43.41,-31.98,0.6] to [49.57,31.98,141] 0t7z-lpm3-93-@2cp7"
+   ],
+   "spot": [49.34,-26,6],
+   "newtons": [61.8,0,0],
+   "supports": false
+  },
+  {
+   "name": "右下后",
+   "faces": [
+    "cave flat [-1,0,-0.04] from [43.41,-31.98,0.6] to [49.57,31.98,141] 0t7z-lpm3-93-@2cp7"
+   ],
+   "spot": [49.34,26,6],
+   "newtons": [61.8,0,0],
+   "supports": false
+  }
+ ]
+}

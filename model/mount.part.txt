@@ -1,0 +1,72 @@
+partdown 2
+part "插入式铰链座" {
+  material "PETG"
+  color "#e0752d"
+  made by print(walls: 5, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  use low = part("tower_low.part")
+  use pin = part("pin.part")
+  param leaf_t: length = 1.8 in 1.4..2.4 "卡扣弹片厚"
+  param catch: length = 1.7 in 1.2..2 "卡头凸出"
+  param slide_gap: length = 0.2 in 0.1..0.4 "滑动间隙（单边）"
+
+  param tongue_w: length = 26 in 24..28 "铰链舌片宽"
+  param knuckle_r: length = 18.2 in 17.6..18.6 "关节半径"
+  // Underside of the arm where it rests on the stop, measured from the hinge axis
+  let rest_z = -7
+  let rest_y = knuckle_r + 0.6
+
+  // The hinge axis is the origin. The tower lies toward +y, and tower_low holds the sizes of its rail
+  let r = knuckle_r
+  let web = low.rail_front - 1.2
+  let half = tongue_w / 2
+  let foot_z = low.rail_foot
+  let catch_z = low.rail_catch - 0.3
+  let root_z = -2
+  let f = low.rail_lip + slide_gap
+
+  // Side view, drawn as it lies on the print bed, so that the layers run along the arm and the springy leaf
+  sketch side_view on yz {
+    knuckle = circle(r: r)
+    stem = polygon([[0, -16], [0, 14], [12, 13], [web, 6], [web, root_z - 2], [web + 1.5, root_z - 3.5], [f - 0.6, root_z - 3.5], [f, root_z - 2.9], [f, root_z + 1], [f + leaf_t, root_z + 1], [f + leaf_t + 0.6, root_z - 3], [low.rail_floor - slide_gap, root_z - 5], [low.rail_floor - slide_gap, foot_z + 1.5], [low.rail_floor - slide_gap - 1.5, foot_z], [f + 1.4, foot_z], [f - 0.4, foot_z + 1.8], [web, foot_z + 5]])
+    // The stop under the arm, that holds it level at 0 degrees even with the pin pulled out
+    stop = polygon([[-rest_y - 5.6, rest_z], [-rest_y, rest_z], [0, rest_z], [web, -4], [web, foot_z + 5], [12, foot_z + 5], [-15, -24], [-rest_y - 5.6, -14]], corner: [0, 0, 0, 0, 0, 3, 6, 2])
+    // Springy leaf, with a tab at its end to press with the thumb
+    leaf = polygon([[f, root_z - 1], [f + leaf_t, root_z - 1], [f + leaf_t, low.rail_top + 6.5], [f - 2.6, low.rail_top + 6.5], [f - 2.6, low.rail_top + 5], [f, low.rail_top + 2.4]], corner: [0, 0, 0.8, 0.8, 0.8, 0])
+  }
+  body = extrude(side_view, 2 * half, both: true)
+  // On the right, the stop is cut back to nose_x, so that the toothed cheek of the knuckle can be thicker at its root
+  let nose_x = 7
+  sketch nose_plan on xy { nose = rect(20, 30, center: [nose_x + 10, -rest_y - 12.6 + 0.4]) }
+  nose_side = cut(nose_plan)
+
+  // Grooves on both sides, for the lips of the rail. The bevel in the inner corner keeps the flange from tearing off there
+  let gx = low.rail_slot - slide_gap
+  let gy = low.rail_front - 0.4
+  sketch groove_plan on xy {
+    groove_r = polygon([[gx, gy], [half + 2, gy], [half + 2, f], [gx + 1.2, f], [gx, f - 1.2]])
+    grooves = groove_r + mirror(groove_r, across: y)
+  }
+  grooves = cut(groove_plan)
+
+  // Two catches on the leaf snap behind the lips. The slope below lets them slide in, the flat top holds
+  sketch catch_side on yz { hook = polygon([[f + 0.6, catch_z], [f - catch, catch_z], [f - catch, catch_z - 1.2], [f, catch_z - 5.4], [f + 0.6, catch_z - 5.4]]) }
+  catches = extrude(catch_side, 2 * half, both: true)
+  sketch catch_gap on xy(catch_z + 1) { middle = rect(2 * low.rail_slot + 0.8, catch + 1, center: [0, f - (catch + 1) / 2]) }
+  catch_split = cut(catch_gap, depth: 8)
+
+  // Bore for the shank of the locking pin, and the toothed mouth on the right, in steps of 15 degrees
+  sketch bore_plan on yz { bore = circle(r: pin.shank_r + 0.25) }
+  bore = cut(bore_plan)
+  sketch star_plan on yz(half) {
+    core = circle(r: pin.root_r)
+    teeth = spin(polygon([[pin.root_r - 1.3, -1.38], [pin.tip_r, -0.46], [pin.tip_r, 0.46], [pin.root_r - 1.3, 1.38]]), count: 24)
+    star = offset(core + teeth, pin.tooth_gap)
+  }
+  toothed_mouth = cut(star_plan, depth: 8)
+
+  frame print_bed = place(body.left, at: [0, 0])
+  frame pivot = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  frame slide = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

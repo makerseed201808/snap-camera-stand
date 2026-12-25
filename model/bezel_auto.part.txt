@@ -1,0 +1,42 @@
+partdown 2
+part "镜头压框（自动对焦 30×25）" {
+  material "PETG"
+  color "#5b6066"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  use head = part("head_module.part")
+  param lens: length = 11 in 10..14 "镜头开口"
+  param arm_t: length = 2 in 1.6..2.4 "卡臂厚"
+  let half = head.pocket / 2 - 0.2
+  let rear = head.pocket / 2 + head.bay - 0.2
+  let t = head.bezel_t
+
+  // Plate that closes the recess and the cable bay, and presses the board on its seats. Slits free a springy arm on two sides
+  sketch plan on xy {
+    plate = rect(2 * half, half + rear, center: [0, (rear - half) / 2], corner: 1)
+    window = rect(lens, lens, corner: 2)
+    slit = slot(from: [half - arm_t - 0.7, 6], to: [half - arm_t - 0.7, rear + 3], width: 1.4)
+    outline = plate - window - slit - mirror(slit, across: y)
+  }
+  body = extrude(plan, t)
+
+  // Barbs on the arms: they slope toward the board, and hold with a flat face
+  sketch barb_side on xz(3.7 - rear) {
+    barb_r = polygon([[half - 0.6, 1.4], [half + 0.95, 1.4], [half + 0.95, 1.9], [half - 0.1, t], [half - 0.6, t]])
+    barb_l = barb_r + mirror(barb_r, across: y)
+  }
+  barbs = extrude(barb_side, 6, both: true)
+  // Fixed tab at the front: it goes in first
+  sketch tab_side on yz { tab = polygon([[0.6 - half, 1.4], [-half - 1.2, 1.4], [-half - 1.2, 1.9], [0.1 - half, t], [0.6 - half, t]]) }
+  tab = extrude(tab_side, 10, both: true)
+
+  // The opening flares outward, clear of the 86 degree picture
+  flare = chamfer(edges(body.bottom, body.side(window)), 1.6)
+  // Four longer pads: this board sits higher and is thinner. They stand between its solder points and its notches
+  sketch pad_plan on body.top { pads = repeat(rect(3.6, 2, corner: 0.5), at: mirrored([[10.6, 9.8]], across: both)) }
+  pads = extrude(pad_plan, 3.25)
+
+  frame print_bed = place(body.bottom, at: [0, 6])
+  frame outside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

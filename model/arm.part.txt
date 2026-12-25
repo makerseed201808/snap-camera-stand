@@ -1,0 +1,39 @@
+partdown 2
+part "可换臂" {
+  material "PETG"
+  color "#f1efe9"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  use head = part("head_module.part")
+  // why: the user wants arms of different lengths to swap. Both ends are the same clip, so an arm goes in either way round,
+  // and two arms can't be joined into one that is too long for the stand
+  param len: length = 45 in 10..80 "臂身长"
+  param arm_t: length = 2.4 in 2..3 "卡臂厚"
+  param thick: length = 10 in 9..12 "臂身厚"
+  // The clip: thickness, length, and the outside of its springy arms
+  let clip_t = 7.6
+  let clip_l = 38
+  let arm_x = 20.4
+
+  // Flat bar. Its top is level with the clips and lies on the print bed
+  sketch side_view on yz { side = rect(len, thick, center: [-len / 2, -thick / 2]) }
+  body = extrude(side_view, 50, both: true)
+  low_rim = chamfer(edges(body.bottom, body.start + body.end), 2.4)
+  top_rim = chamfer(edges(body.top, body.start + body.end), 0.8)
+
+  // A clip at each end, like the buckle on a backpack: two stiff bars in the middle, and a springy arm on each side
+  sketch clip_plan on xy {
+    bar = polygon([[1.72, -len + 1], [14.6, -len + 1], [14.6, -len], [13.1, -len - 2.5], [13.1, -len - clip_l + 3], [11.1, -len - clip_l], [3.4, -len - clip_l], [1.72, -len - clip_l + 2.5]])
+    spring = polygon([[arm_x - arm_t - 0.9, -len + 1], [arm_x, -len + 1], [arm_x, -len - 24], [24.6, -len - 24], [24.6, -len - 29], [21.9, -len - 34], [arm_x - 0.4, -len - clip_l], [arm_x - arm_t, -len - clip_l], [arm_x - arm_t, -len - 4]], corner: [0, 0, 0, 0.8, 1, 0, 0.8, 0.8, 4])
+    half = bar + spring
+    front_clip = half + mirror(half, across: y)
+    both_clips = front_clip + mirror(front_clip, across: x, at: -len / 2)
+  }
+  clips = extrude(clip_plan, clip_t, down: true)
+
+  frame print_bed = place(body.top, at: [0, -len / 2])
+  frame rear = place(origin: [0, 0.2, 0 - head.socket_z - 3.8], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_seat = place(origin: [0, -len, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lying = place(origin: [0, -len / 2, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

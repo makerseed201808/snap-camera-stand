@@ -1,0 +1,72 @@
+{
+ "title": "接缝外壁：误压 2 kg",
+ "format": "2.118",
+ "target": 2,
+ "body": "top",
+ "dependsOn": [
+  "mid2",
+  "neck",
+  "arm",
+  "head",
+  "mount"
+ ],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d11mbuy42166136261:0mlei,8io8f,98vst,ftixl 3v40k nln19 0.0595 103000 0 0 -53.8 123.8,kx05y,ojxsz,q7pe1,ryhdy,ssfip xhpjk souq9 0.0583 282000 0 0 -83 136,talwn,uvh73 bfnvh tntfp 0.0506 188000 0 0 -215.4 172.5,v46oo qsuiz ojeib 0.149 366000 304.3 118 -1.4 -259.3,wz857,zjrcu,zs1sa 7xpbn 0x51q 0.452 3040000 77 0 0.3 -127",
+  "touchedWhenRun": [1,1,1,1,1]
+ },
+ "partBox": [
+  [-31.7,-36.4,0],
+  [31.7,37.08,153]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "插槽",
+   "faces": [
+    "rail_mouth flat [0,-1,0] from [-14.2,-25.9,88] to [14.2,-25.9,153] 0t7z-lpm3-93-@y93t"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "插头后上右",
+   "faces": [
+    "cave flat [0,-1,-0.03] from [-24.69,19.36,0.6] to [24.69,23.06,127] 0t7z-lpm3-88-@jxes"
+   ],
+   "spot": [19.25,21.76,45],
+   "newtons": [0,59.8,0],
+   "supports": false
+  },
+  {
+   "name": "插头后上左",
+   "faces": [
+    "cave flat [0,-1,-0.03] from [-24.69,19.36,0.6] to [24.69,23.06,127] 0t7z-lpm3-88-@jxes"
+   ],
+   "spot": [-19.25,21.76,45],
+   "newtons": [0,59.8,0],
+   "supports": false
+  },
+  {
+   "name": "插头前下右",
+   "faces": [
+    "cave flat [0,1,-0.03] from [-24.69,-23.06,0.6] to [24.69,-19.36,127] 0t7z-lpm3-89-@ksiw"
+   ],
+   "spot": [19.25,-22.9,6],
+   "newtons": [0,-59.8,0],
+   "supports": false
+  },
+  {
+   "name": "插头前下左",
+   "faces": [
+    "cave flat [0,1,-0.03] from [-24.69,-23.06,0.6] to [24.69,-19.36,127] 0t7z-lpm3-89-@ksiw"
+   ],
+   "spot": [-19.25,-22.9,6],
+   "newtons": [0,-59.8,0],
+   "supports": false
+  }
+ ]
+}

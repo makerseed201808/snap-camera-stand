@@ -1,0 +1,48 @@
+partdown 2
+part "锁角插销" {
+  material "PETG"
+  color "#e0752d"
+  made by print(walls: 5, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: the teeth are 1.3 times as large as at first, since pressing on a long arm could break them
+  param root_r: length = 11.8 in 11..12.4 "齿根半径"
+  param tip_r: length = 13.2 in 12.6..13.8 "齿顶半径"
+  param fit: length = 0.04 in -0.1..0.15 "齿加厚（插销太松就加大，太紧就减小）"
+  param shank_r: length = 8.4 in 8..9 "光轴半径"
+  // why: it takes about 25 N to pull the pin out, so that a snagged cable or a curious hand does not free the arm
+  param barb: length = 0.9 in 0.6..1.1 "卡头凸出（越大越难拔）"
+  // From the outside of the right cheek to the end of the teeth, and to the tip
+  let star_l = 19.6
+  let tip = 49.8
+  // The toothed holes in the arm and the tower are this much larger all round
+  let tooth_gap = 0.2
+
+  // Pull knob, with a groove behind its rim for the fingertips. The stop ring rests on the arm
+  sketch knob_half on xz { half = polygon([[0, 14], [16.2, 14], [17.4, 12.8], [17.4, 9.4], [13, 5], [13, 4.4], [15.8, 1.6], [15.8, 0.2], [0, 0.2]]) }
+  knob = revolve(knob_half, axis: y)
+
+  // 24 teeth: they lock the arm to the tower in steps of 15 degrees
+  sketch star_plan on xy(0.4) {
+    core = circle(r: root_r)
+    teeth = spin(polygon([[root_r - 1.3, -1.38], [tip_r, -0.46], [tip_r, 0.46], [root_r - 1.3, 1.38]]), count: 24)
+    star = offset(core + teeth, fit)
+  }
+  star = extrude(star_plan, star_l + 0.4, down: true)
+  // Lead-in, so that the teeth find their gaps
+  sketch lead_half on xz { half = polygon([[tip_r - 1.6, -star_l - 0.1], [tip_r + 0.6, -star_l - 0.1], [tip_r + 0.6, -star_l + 2.1]]) }
+  star_lead = cut(lead_half, axis: y)
+
+  // Plain shank, and a ring at its end that clicks in at two places: locked, and free to turn
+  sketch shank_half on xz { half = polygon([[0, -star_l + 1], [shank_r, -star_l + 1], [shank_r, -tip + 3.2], [shank_r + barb, -tip + 2.4], [shank_r + barb, -tip + 1.6], [shank_r - 0.4, -tip], [0, -tip]]) }
+  shank = revolve(shank_half, axis: y)
+
+  // Hollow and slit into four springy fingers
+  sketch bore_plan on xy(-tip + 25) { bore = circle(r: shank_r - 2.4) }
+  bore = cut(bore_plan, depth: 26)
+  sketch slit_plan on xy(-tip + 23) { cross = rect(3.2, 30) + rect(30, 3.2) }
+  slits = cut(slit_plan, depth: 24)
+
+  frame print_bed = place(knob.top, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

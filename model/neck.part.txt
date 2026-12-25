@@ -1,0 +1,72 @@
+partdown 2
+part "关节头" {
+  material "PETG"
+  color "#f1efe9"
+  // why: it lies on its side in the print, so that the layers run round the toothed bore. An arm printed flat could split there
+  made by print(walls: 5, infill: 100, supports: true)
+  or made by print(process: "SLS"), material "PA12"
+
+  use low = part("tower_low.part")
+  use mount = part("mount.part")
+  use head = part("head_module.part")
+  use pin = part("pin.part")
+  param reach: length = 72 in 72..90 "铰链到插口"
+  let r = mount.knuckle_r
+  let width = low.w_top
+  let k = mount.rest_y
+  // The block round the socket is as thick as the camera heads, and in line with them
+  let top_z = 9
+  let bottom_z = mount.rest_z
+  let sz = top_z + head.socket_z
+  // Where the round cheeks run into the block: tangents from 34 in front of the hinge axis
+  let bl = 34
+  let up = atan2(top_z, -bl) - acos(r / sqrt(bl * bl + top_z * top_z))
+  let dn = 360 deg - atan2(0 - bottom_z, -bl) + acos(r / sqrt(bl * bl + bottom_z * bottom_z))
+
+  // Side view: a round knuckle that runs into a straight block
+  sketch side_view on yz {
+    knuckle = circle(r: r)
+    block = polygon([[0, bottom_z], [0, top_z], [-reach, top_z], [-reach, bottom_z]])
+    blend = polygon([[0, 0], [r * cos(up), r * sin(up)], [-bl, top_z], [-bl, bottom_z], [r * cos(dn), r * sin(dn)]])
+  }
+  body = extrude(side_view, width, both: true)
+
+  // The fork that straddles the hinge tongue, and room below it for the stop that holds the arm level at 0 degrees.
+  // Its inner corners are round, and the room stays clear of the toothed cheek, since the load bends the cheek there
+  sketch fork_plan on xy { gap = rect(mount.tongue_w + 0.4, 50, center: [0, 25 - k - 2.5], corner: 2.5) }
+  fork = cut(fork_plan)
+  sketch stop_room_plan on yz { room = polygon([[-k - 6.4, bottom_z], [-k - 6.4, -40], [-10, -40], [-10, bottom_z]]) }
+  stop_room = cut(stop_room_plan, depth: mount.tongue_w / 2 + 0.2 + mount.nose_x + 0.4, from: -mount.nose_x - 0.4)
+
+  // Socket for the clip of any arm, the same as in the camera heads
+  sketch socket_plan on body.front { opening = rect(2 * head.half_w, 8, center: [0, sz]) - rect(3, 9, center: [0, sz]) }
+  socket = cut(socket_plan, depth: head.socket_l)
+  sketch window_plan on yz { window = rect(10.8, 8, center: [29.2 - reach, sz]) }
+  windows = cut(window_plan)
+  sketch grip_plan on xy { grips = circle(r: 20, center: [43.7, 29 - reach]) + circle(r: 20, center: [-43.7, 29 - reach]) }
+  grips = cut(grip_plan)
+
+  // Cable notch on each side: the cable snaps in from the side, so that no plug has to pass and the arms can be swapped freely
+  sketch notch_plan on xy { notches = repeat(circle(d: 6), at: mirrored([[19.4, 7.2 - bl]], across: y)) + rect(8, 4.4, center: [23.4, 7.2 - bl]) + rect(8, 4.4, center: [-23.4, 7.2 - bl]) }
+  cable_notches = cut(notch_plan)
+
+  // Bore for the pin's shank, and the toothed bore in the right cheek, where the pin's teeth always stay
+  sketch land_plan on yz { bore = circle(r: pin.shank_r + 0.25) }
+  land = cut(land_plan)
+  sketch star_plan on yz(width / 2) {
+    core = circle(r: pin.root_r)
+    teeth = spin(polygon([[pin.root_r - 1.3, -1.38], [pin.tip_r, -0.46], [pin.tip_r, 0.46], [pin.root_r - 1.3, 1.38]]), count: 24)
+    star = offset(core + teeth, pin.tooth_gap)
+  }
+  toothed_bore = cut(star_plan, depth: 13)
+  // Left cheek: the end of the pin clicks out into the outer recess when locked, into the inner one when free
+  sketch outer_plan on yz(-width / 2 + 3.8) { ring = circle(r: pin.shank_r + 1.7) }
+  outer_recess = cut(outer_plan, depth: 10)
+  sketch inner_plan on yz(-mount.tongue_w / 2) { ring = circle(r: pin.shank_r + 1.7) }
+  inner_recess = cut(inner_plan, depth: 2.6)
+
+  frame print_bed = place(body.right, at: [-reach / 2, 0])
+  frame hinge = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  frame cheek = place(origin: [width / 2, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame arm_seat = place(origin: [0, -reach, top_z], z: [0, 0, 1], x: [1, 0, 0])
+}

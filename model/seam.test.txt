@@ -1,0 +1,96 @@
+{
+ "title": "接缝：误压 2 kg",
+ "format": "2.118",
+ "target": 2,
+ "body": "mid2",
+ "dependsOn": [
+  "top",
+  "neck",
+  "arm",
+  "head",
+  "mount"
+ ],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d11mbuy42166136261:0mlei,8io8f,98vst,ftixl 03yt7 tntfp 0.0595 103000 0 0 -53.8 277.8,kx05y,ojxsz,q7pe1,ruzf1 rn1da 7m4yx 0.16 713000 0 0 0.3 230.5,ryhdy,ssfip 2nmlf tntfp 0.0583 282000 0 0 -83 290,talwn,uvh73 n3q55 tntfp 0.0506 188000 0 0 -215.4 326.5,v46oo v8658 ojeib 0.149 366000 304.3 118 -1.4 -105.3,wz857,zjrcu,zs1sa",
+  "touchedWhenRun": [0,1,1,1,1,1,1,1]
+ },
+ "partBox": [
+  [-38.46,-40.91,0],
+  [38.46,41.59,208]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "下端",
+   "faces": [
+    "body flat [0,0,-1] from [-38.08,-29.59,0] to [38.08,29.59,0] 0t7z-lpm3-8-@rkz7"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "背面卡扣",
+   "faces": [
+    "back_button flat [0,0,-1] from [-4.5,21.99,182.8] to [4.5,23.79,182.8] 0t7z-lpm3-100-@ru2t"
+   ],
+   "newtons": [0,2,20.4],
+   "supports": false
+  },
+  {
+   "name": "右卡扣",
+   "faces": [
+    "buttons flat [0,0,-1] from [27.8,-4.5,182.8] to [29.6,4.5,182.8] 0t7z-s0yb-100-otna-@0swe"
+   ],
+   "newtons": [1,0,10.2],
+   "supports": false
+  },
+  {
+   "name": "左卡扣",
+   "faces": [
+    "buttons flat [0,0,-1] from [-29.6,-4.5,182.8] to [-27.8,4.5,182.8] 0t7z-m3x4-100-nkyj-@mmrj"
+   ],
+   "newtons": [-1,0,10.2],
+   "supports": false
+  },
+  {
+   "name": "插头后上右",
+   "faces": [
+    "ribs flat [0,1,0.03] from [17.75,21.7,157] to [20.75,22.99,201] 0t7z-o4ff-100-2fo3-@4abs"
+   ],
+   "spot": [19.25,21.76,199],
+   "newtons": [0,-59.8,0],
+   "supports": false
+  },
+  {
+   "name": "插头后上左",
+   "faces": [
+    "ribs_2 flat [0,1,0.03] from [-20.75,21.7,157] to [-17.75,22.99,201] 0t7z-o4ff-100-etl0-@pdht"
+   ],
+   "spot": [-19.25,21.76,199],
+   "newtons": [0,-59.8,0],
+   "supports": false
+  },
+  {
+   "name": "插头前下右",
+   "faces": [
+    "ribs flat [0,-1,0.03] from [17.75,-22.99,157] to [20.75,-21.7,201] 0t7z-m3x4-100-wawe-@yaq5"
+   ],
+   "spot": [19.25,-22.9,160],
+   "newtons": [0,59.8,0],
+   "supports": false
+  },
+  {
+   "name": "插头前下左",
+   "faces": [
+    "ribs_2 flat [0,-1,0.03] from [-20.75,-22.99,157] to [-17.75,-21.7,201] 0t7z-m3x4-100-6dx7-@xxi8"
+   ],
+   "spot": [-19.25,-22.9,160],
+   "newtons": [0,59.8,0],
+   "supports": false
+  }
+ ]
+}

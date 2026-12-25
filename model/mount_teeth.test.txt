@@ -1,0 +1,87 @@
+{
+ "title": "铰链座：误压 2 kg",
+ "format": "2.118",
+ "target": 2,
+ "body": "mount",
+ "dependsOn": [
+  "neck",
+  "arm",
+  "head",
+  "pin"
+ ],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d11mbuy42166136261:0mlei,8io8f,98vst,kx05y,ojxsz,q7pe1,ruzf1,ryhdy,ssfip lhbba m3wlk 0.0583 282000 0 0 -26 7,talwn okg20 xbggc 0.03 116000 0 7.1 0 0,uvh73 73s8p tntfp 0.0506 188000 0 0 -158.4 43.5,v46oo s1fqh ojeib 0.149 366000 304.3 118 55.6 -388.3,wz857,zjrcu,zs1sa",
+  "touchedWhenRun": [0,0,0,0,1,1]
+ },
+ "partBox": [
+  [-13,-24.4,-41],
+  [13,30.9,30.5]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,0],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "右卡唇",
+   "faces": [
+    "grooves flat [0,-1,0] from [-13,25.4,-39.6] to [13,25.4,30.5] 0t7z-lpm3-55-@93cf"
+   ],
+   "rests": true,
+   "between": {
+    "x": [10.4,13],
+    "z": [-39,-5.6]
+   }
+  },
+  {
+   "name": "左卡唇",
+   "faces": [
+    "grooves flat [0,-1,0] from [-13,25.4,-39.6] to [13,25.4,30.5] 0t7z-lpm3-55-@93cf"
+   ],
+   "rests": true,
+   "between": {
+    "x": [-13,-10.4],
+    "z": [-39,-5.6]
+   }
+  },
+  {
+   "name": "插槽背面",
+   "faces": [
+    "body flat [0,1,0] from [-13,30.9,-39.5] to [13,30.9,-7] 0t7z-u0wb-100-bhgy-5h4u-@xrzf"
+   ],
+   "rests": true
+  },
+  {
+   "name": "插槽底",
+   "faces": [
+    "body flat [0,0,-1] from [-13,26.8,-41] to [13,29.4,-41] 0t7z-o4ff-100-gd5a-@z35h"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "齿",
+   "faces": [
+    "toothed_mouth flat [0,-0.32,-0.95] from [5,11.95,0.65] to [13,13.26,1.1] 0t7z-q9qj-106-mclx-xbet-@cyfc",
+    "toothed_mouth flat [0,0.44,-0.9] from [5,7.67,9.23] to [13,8.92,9.84] 0t7z-7ia9-111-etri-xdvg-@bs7z",
+    "toothed_mouth flat [0,0.95,-0.32] from [5,-1.1,11.95] to [13,-0.65,13.26] 0t7z-uz93-106-47w2-yy1g-@bdwy",
+    "toothed_mouth flat [0,0.9,0.44] from [5,-9.84,7.67] to [13,-9.23,8.92] 0t7z-053l-111-6xan-ao6p-@20gg",
+    "toothed_mouth flat [0,0.32,0.95] from [5,-13.26,-1.1] to [13,-11.95,-0.65] 0t7z-fevf-106-zv81-ig0x-@0tjd",
+    "toothed_mouth flat [0,-0.44,0.9] from [5,-8.92,-9.84] to [13,-7.67,-9.23] 0t7z-9cwt-111-r2ew-jp62-@zmma",
+    "toothed_mouth flat [0,-0.95,0.32] from [5,0.65,-13.26] to [13,1.1,-11.95] 0t7z-k4dz-106-ftp6-vgrm-@yfp7",
+    "toothed_mouth flat [0,-0.9,-0.44] from [5,9.23,-8.92] to [13,9.84,-7.67] 0t7z-8sm5-111-pwkv-zi3z-@3itt"
+   ],
+   "torque_Nmm": [4409,0,0],
+   "supports": false
+  },
+  {
+   "name": "轴孔",
+   "faces": [
+    "bore hole [-1,0,0] from [-13,-8.65,-8.65] to [5,8.65,8.65] 0t7z-lpm3-314-@jxgg"
+   ],
+   "newtons": [0,0,-19.6133],
+   "supports": false
+  }
+ ]
+}

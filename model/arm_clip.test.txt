@@ -1,0 +1,68 @@
+{
+ "title": "长臂插扣：误压 2 kg",
+ "format": "2.118",
+ "target": 2,
+ "body": "spare_arm_2",
+ "dependsOn": [
+  "neck",
+  "head"
+ ],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d11mbuy42166136261:0mlei,8io8f,98vst,ftixl,kx05y,ojxsz,q7pe1,ruzf1,ryhdy,ssfip b4kte tntfp 0.0583 282000 0 -146 121 -607,talwn,uvh73 22s2j tntfp 0.0506 188000 0 -146 253.4 -643.5,v46oo,wz857,zjrcu,zs1sa"
+ },
+ "partBox": [
+  [-25,-118,-10],
+  [25,38,0]
+ ],
+ "partUp": [0,0,-1],
+ "down": [0,0,0],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "臂身前端",
+   "faces": [
+    "body flat [0,-1,0] from [-25,-80,-10] to [25,-80,0] 0t7z-lpm3-50-@boun"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "插口上壁右",
+   "faces": [
+    "clips flat [0,0,1] from [-24.6,-118,0] to [24.6,38,0] 0t7z-lpm3-80-@lhhn"
+   ],
+   "spot": [8,33,0],
+   "newtons": [0,0,-45.4],
+   "supports": false
+  },
+  {
+   "name": "插口上壁左",
+   "faces": [
+    "clips flat [0,0,1] from [-24.6,-118,0] to [24.6,38,0] 0t7z-lpm3-80-@lhhn"
+   ],
+   "spot": [-8,33,0],
+   "newtons": [0,0,-45.4],
+   "supports": false
+  },
+  {
+   "name": "插口下沿右",
+   "faces": [
+    "clips flat [0,0,-1] from [1.72,0,-7.6] to [14.6,38,-7.6] 0t7z-lawa-88-odgr-v7xa-@cuun"
+   ],
+   "spot": [8,3,-7.6],
+   "newtons": [0,0,55.2],
+   "supports": false
+  },
+  {
+   "name": "插口下沿左",
+   "faces": [
+    "clips flat [0,0,-1] from [-14.6,0,-7.6] to [-1.72,38,-7.6] 0t7z-6jzs-88-i03o-bmtd-@cuun"
+   ],
+   "spot": [-8,3,-7.6],
+   "newtons": [0,0,55.2],
+   "supports": false
+  }
+ ]
+}

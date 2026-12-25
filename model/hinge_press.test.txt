@@ -1,0 +1,59 @@
+{
+ "title": "关节头：误压 2 kg",
+ "format": "2.118",
+ "target": 2,
+ "body": "neck",
+ "dependsOn": [
+  "arm",
+  "head",
+  "pin",
+  "mount"
+ ],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d11mbuy42166136261:0mlei,8io8f,98vst,ftixl 1t9h3 683wg 0.0595 156000 0 0 4.5 -4.2,kx05y,ojxsz,q7pe1,ruzf1,ryhdy,talwn 6e8su jyo5x 0.03 77200 0 7.1 0 0,uvh73 b3omg tntfp 0.0506 75000 0 0 -164.3 1,v46oo nw7p8 g78i8 0.149 581000 304.3 118 154.2 -360.7,wz857,zjrcu,zs1sa",
+  "touchedWhenRun": [1,0.99,1]
+ },
+ "partBox": [
+  [-25,-72,-18.2],
+  [25,18.2,18.19]
+ ],
+ "partUp": [0,-0.259,0.966],
+ "down": [0,0,0],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "插销的齿",
+   "faces": [
+    "toothed_bore flat [0,-0.32,-0.95] from [13.2,11.95,0.65] to [25,13.26,1.1] 0t7z-q9qj-106-jbfr-81ob-@1grf",
+    "toothed_bore flat [0,0.44,-0.9] from [13.2,7.67,9.23] to [25,8.92,9.84] 0t7z-7ia9-111-9yig-lo9u-@ufpw",
+    "toothed_bore flat [0,0.95,-0.32] from [13.2,-1.1,11.95] to [25,-0.65,13.26] 0t7z-uz93-106-owsw-g8pa-@t8st",
+    "toothed_bore flat [0,0.9,0.44] from [13.2,-9.84,7.67] to [25,-9.23,8.92] 0t7z-053l-111-bm3p-li9f-@nt69",
+    "toothed_bore flat [0,0.32,0.95] from [13.2,-13.26,-1.1] to [25,-11.95,-0.65] 0t7z-fevf-106-hmvv-2lb3-@p03c",
+    "toothed_bore flat [0,-0.44,0.9] from [13.2,-8.92,-9.84] to [25,-7.67,-9.23] 0t7z-9cwt-111-iwcq-5ek8-@n0k7",
+    "toothed_bore flat [0,-0.95,0.32] from [13.2,0.65,-13.26] to [25,1.1,-11.95] 0t7z-k4dz-106-7zb4-o73w-@rdxi",
+    "toothed_bore flat [0,-0.9,-0.44] from [13.2,9.23,-8.92] to [25,9.84,-7.67] 0t7z-8sm5-111-so2l-ztxt-@pdg4"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "相机头",
+   "faces": [
+    "windows flat [0,0,1] from [-24.5,-72,-2.2] to [24.5,-33,-2.2] 0t7z-lpm3-89-@ns32"
+   ],
+   "through": [0,-224.8,0],
+   "newtons": [0,0,-19.613],
+   "supports": false
+  },
+  {
+   "name": "左侧轴孔",
+   "faces": [
+    "land hole [-1,0,0] from [-21.2,-8.65,-8.65] to [-15.6,8.65,8.65] 0t7z-lpm3-102-@bsjt"
+   ],
+   "newtons": [0,0,9.98955467],
+   "supports": true
+  }
+ ]
+}

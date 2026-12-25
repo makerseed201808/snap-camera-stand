@@ -1,0 +1,20 @@
+partdown 2
+part "自动对焦摄像头模组 30×25" {
+  // From the seller's drawing. rough: its weight isn't given
+  mass 6 g
+  color "#50565c"
+  bought
+  designation ""
+  // Seen from the lens side, with the top of the picture toward +y. Half-round notches take the place of screw holes
+  sketch board_plan on xy { outline = rect(30, 25) - repeat(circle(d: 3), at: mirrored([[12, 12.5]], across: both)) }
+  board = extrude(board_plan, 1)
+  sketch holder_plan on board.top { outline = rect(8.5, 8.5, corner: 0.4) }
+  holder = extrude(holder_plan, 3.65)
+  sketch lens_plan on holder.top { outline = circle(d: 5.9) }
+  lens = extrude(lens_plan, 0.55)
+  color lens.top "#27406b"
+  // Flat 5-pin socket on the back. The plug goes in from the lower edge
+  sketch plug_plan on board.bottom { outline = rect(7.3, 4.4, center: [-5.5, 10.2]) }
+  plug = extrude(plug_plan, 3.25)
+  frame back = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

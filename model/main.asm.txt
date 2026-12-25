@@ -1,0 +1,75 @@
+partdown 2
+assembly "3D打印摄像头支架（无螺丝版）" {
+  // why: the user wants the same arm at different heights
+  param level: count = 3 in 0..3 "挂点（0 最低，3 最高）"
+  // why: the user wants arms of different lengths to swap
+  param size: count = 1 in 0..2 "装哪根臂（0 短，1 中，2 长）"
+  param tilt: angle = 15 in 0..90 "俯仰角（每 15° 一档，0° 垂直俯拍）"
+
+  use base = part("base.part")
+  use pads = part("pad.part", copies: 4)
+  use low = part("tower_low.part")
+  use mid = part("tower_mid.part", n: 1)
+  use mid2 = part("tower_mid.part", n: 2)
+  use top = part("tower_top.part")
+  use mount = part("mount.part")
+  use neck = part("neck.part")
+  use pin = part("pin.part")
+  use arm = part("arm.part", len: [10, 45, 80][size])
+  use spare_arm_1 = part("arm.part", len: [45, 10, 10][size])
+  use spare_arm_2 = part("arm.part", len: [80, 80, 45][size])
+  use head = part("head_module.part")
+  use camera = part("uvc_module.part")
+  use bezel = part("bezel.part")
+  use spare_head = part("head_c920.part")
+  use camera_auto = part("uvc_auto.part")
+  use bezel_auto = part("bezel_auto.part")
+
+  // The base stands 1 mm off the desk, on its rubber feet. Two G clamps hold one edge of it, front or back, down on the desk
+  frame desk = place(origin: [0, 0, 1], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand = fixed(desk, base.floor, same_way: true)
+  joint pad_joint = fixed(base.pad_places, pads.level)
+
+  // The tower: each segment slides over the plug below it until all three buttons click
+  joint low_joint = fixed(base.seat, low.foot, same_way: true)
+  joint mid_joint = fixed(low.seam, mid.foot, same_way: true)
+  joint mid2_joint = fixed(mid.seam, mid2.foot, same_way: true)
+  joint top_joint = fixed(mid2.seam, top.foot, same_way: true)
+  // The ribs on the plugs touch the walls, and may press into them a little
+  fit press_1 = pinched(base, low, by: 0.25)
+  fit press_2 = pinched(low, mid, by: 0.25)
+  fit press_3 = pinched(mid, mid2, by: 0.25)
+  fit press_4 = pinched(mid2, top, by: 0.25)
+
+  // The hinge seat clicks into the rail of any segment, and carries the whole arm with it
+  joint dock = fixed(base.seat, mount.slide, same_way: true, offset_a: place(origin: [0, [low.yo, mid.yo, mid2.yo, top.yo][level], [low.hp, low.seg + mid.hp, 2 * low.seg + mid2.hp, 3 * low.seg + top.hp][level]], z: [0, 0, 1], x: [1, 0, 0]))
+
+  // The hinge. At 0 degrees the neck rests on its stop and the camera looks straight down
+  joint pitch = revolute(mount.pivot, neck.hinge, same_way: true, limit: 0..90 deg, at: tilt)
+  // The locking pin: pulled out by 8.4 it lets the neck turn, pushed in it locks
+  joint unlock = prismatic(neck.cheek, pin.seat, same_way: true, limit: 0..8.4, at: 0)
+
+  // The arm clicks into the knuckle, and the camera head onto the arm
+  joint arm_joint = fixed(neck.arm_seat, arm.rear, same_way: true)
+  joint head_joint = fixed(arm.head_seat, head.mate, same_way: true)
+  joint camera_joint = fixed(head.board_seat, camera.back, same_way: true)
+  joint bezel_joint = fixed(head.bezel_seat, bezel.outside, same_way: true)
+
+  // The other two arms lie on the desk beside the stand
+  frame beside_back = place(origin: [146, 78, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint spare_arm_2_place = fixed(beside_back, spare_arm_2.lying, same_way: true)
+  frame beside_far = place(origin: [208, 66, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint spare_arm_1_place = fixed(beside_far, spare_arm_1.lying, same_way: true)
+  // The second camera head, for a C920, lies on the desk beside the stand
+  frame beside = place(origin: [146, -46, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint spare_place = fixed(beside, spare_head.lying, same_way: true)
+  // For the other camera board, 30 x 25 with autofocus: its own bezel, and the board beside it
+  frame beside_front = place(origin: [138, -124, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint bezel_auto_place = fixed(beside_front, bezel_auto.outside, same_way: true)
+  frame beside_right = place(origin: [182, -124, 3.25], z: [0, 0, 1], x: [1, 0, 0])
+  joint camera_auto_place = fixed(beside_right, camera_auto.back, same_way: true)
+
+  pose overhead = [pitch: 0 deg]
+  pose as_photo = [pitch: 15 deg]
+  pose level = [pitch: 90 deg]
+}

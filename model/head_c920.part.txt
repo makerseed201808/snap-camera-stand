@@ -1,0 +1,41 @@
+partdown 2
+part "相机头 B（罗技 C920）" {
+  material "PETG"
+  color "#f1efe9"
+  made by print(walls: 5, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  use head = part("head_module.part")
+  param plate_l: length = 36 in 30..50 "夹持板长"
+  // rough: the C920's own clip was not measured; the plate is as thick as a slim monitor
+  param plate_t: length = 12 in 8..14 "夹持板厚"
+  let front = -head.socket_l - plate_l
+
+  // The camera's own folding clip grips the front edge, as on a monitor that lies on its back
+  sketch tile_plan on xy { outline = polygon([[-25, 0], [-25, front], [25, front], [25, 0]], corner: [2, 5, 5, 2]) }
+  tile = extrude(tile_plan, head.thick, down: true)
+  sketch step_plan on yz { step = polygon([[-head.socket_l - 2, -head.thick - 1], [-head.socket_l - 2, -head.thick], [-head.socket_l - 2 - (head.thick - plate_t), -plate_t], [front - 1, -plate_t], [front - 1, -head.thick - 1]]) }
+  step = cut(step_plan)
+  tile_top = chamfer(edges(tile.top, tile.sides), 0.8)
+
+  // Socket for the clip on the arm, the same as on head A
+  sketch socket_plan on tile.back { opening = rect(2 * head.half_w, 8, center: [0, head.socket_z]) - rect(3, 9, center: [0, head.socket_z]) }
+  socket = cut(socket_plan, depth: head.socket_l)
+  sketch window_r_plan on yz(26) { window = rect(10.8, 8, center: [-29.2, head.socket_z]) }
+  window_right = cut(window_r_plan, depth: 4)
+  sketch window_l_plan on yz(-22) { window = rect(10.8, 8, center: [-29.2, head.socket_z]) }
+  window_left = cut(window_l_plan, depth: 4)
+  sketch grip_plan on xy { grips = circle(r: 20, center: [43.7, -29]) + circle(r: 20, center: [-43.7, -29]) }
+  grips = cut(grip_plan)
+
+  // Low ridge under the front edge, so that the camera's clip can't slide off
+  sketch ridge_side on yz { ridge = polygon([[front, -plate_t + 1], [front, -plate_t - 0.6], [front + 0.6, -plate_t - 1.2], [front + 2, -plate_t - 1.2], [front + 3.4, -plate_t + 0.2], [front + 3.4, -plate_t + 1]]) }
+  ridge = extrude(ridge_side, 38, both: true)
+  // Two slots for a strap round the camera, as a second hold
+  sketch strap_plan on xy { slots = slot(from: [19, -head.socket_l - 9], to: [19, front + 9], width: 4.5) + slot(from: [-19, -head.socket_l - 9], to: [-19, front + 9], width: 4.5) }
+  strap_slots = cut(strap_plan)
+
+  frame print_bed = place(tile.top, at: [0, -37])
+  frame mate = place(origin: [0, 0.2, head.socket_z + 3.8], z: [0, 0, 1], x: [1, 0, 0])
+  frame lying = place(origin: [0, -37, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,103 @@
+partdown 2
+part "底座" {
+  material "PETG"
+  color "#5b6066"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  use low = part("tower_low.part")
+  // why: wide, so that two G clamps at one edge hold the 624 tower with the longest arm. By itself it tips easily
+  param width: length = 220 in 160..236 "底座宽"
+  // why: the user wants to clamp the base to a table at the front or at the back, so both sides are the same
+  param front: length = 120 in 95..125 "立柱中心到前沿（后沿相同）"
+  let back = front
+  param thick: length = 8 in 6..12 "底板厚"
+  let w = formula(h, is: low.w_bottom - (low.w_bottom - low.w_top) * h / low.shoulder)
+  let d = formula(h, is: low.d_bottom - (low.d_bottom - low.d_top) * h / low.shoulder)
+  let section = formula(h, gx, gy, is: rect(w(h) - 2 * gx, d(h) - 2 * gy, corner: max(7 - min(gx, gy), 2)))
+
+  // The plate reaches forward, under the camera, so that the stand does not tip toward it, and as far back
+  sketch plate_plan on xy { outline = rect(width, front + back, center: [0, (back - front) / 2], corner: 22) }
+  plate = extrude(plate_plan, thick)
+  plate_rim = chamfer(edges(plate.top, plate.sides), 2.5)
+  plate_foot = chamfer(edges(plate.bottom, plate.sides), 0.6)
+
+  // A flared collar that the tower stands in
+  sketch collar_low on xy(thick) { outline = rect(low.w_bottom + 26, low.d_bottom + 26, corner: 20) }
+  sketch collar_high on xy(thick + 9) { outline = rect(low.w_bottom + 9, low.d_bottom + 9, corner: 11.5) }
+  collar = loft([collar_low, collar_high])
+  sketch socket_plan on xy(thick + 9) { outline = rect(low.w_bottom + 0.6, low.d_bottom + 0.6, corner: 7.3) }
+  socket = cut(socket_plan, depth: 9)
+
+  // The plug that the next segment slides over
+  let xf = formula(h, is: w(h) / 2 - low.wall - low.gap)
+  let yp = formula(h, is: d(h) / 2 - low.wall - low.gap)
+  sketch plug_low on xy(thick) { outline = section(0, low.wall + low.gap, low.wall + low.gap) }
+  sketch plug_high on xy(thick + low.spigot) { outline = section(low.spigot, low.wall + low.gap, low.wall + low.gap) }
+  plug = loft([plug_low, plug_high])
+  plug_lead = chamfer(edges(plug.end, plug.sides), 1)
+  sketch well_low on xy(thick) { outline = section(0, low.wall + low.gap + low.plug_t, low.wall + low.gap + low.plug_t) }
+  sketch well_high on xy(thick + low.spigot + 1) { outline = section(low.spigot + 1, low.wall + low.gap + low.plug_t, low.wall + low.gap + low.plug_t) }
+  well = cut(loft: [well_low, well_high])
+
+  // A springy tongue in each side of the plug. Above it the rim stays closed, so that the plug is a stiff box
+  sketch tongue_slots on yz(w(0) / 2 - low.wall - 0.05) {
+    slots = slot(from: [low.tongue_w / 2 + 0.6, thick + 2.1], to: [low.tongue_w / 2 + 0.6, thick + low.tongue_h], width: 1.2) + slot(from: [-low.tongue_w / 2 - 0.6, thick + 2.1], to: [-low.tongue_w / 2 - 0.6, thick + low.tongue_h], width: 1.2) + rect(low.tongue_w + 2.4, 4.4, center: [0, thick + low.tongue_h + 1], corner: 2.1)
+  }
+  tongues = cut(tongue_slots, depth: low.plug_t + 1.4)
+  tongues_left = mirror(tongues, across: yz)
+
+  // A third tongue in the back. The thick walls of the plug are thinned behind each tongue, so that it bends easily
+  sketch back_thin_side on yz { thin = polygon([[yp(0) - low.plug_t - 0.4, thick - 1], [yp(2.5) - low.plug_t - 0.4, thick + 2.5], [yp(low.tongue_h + 1.2) - low.plug_t - 0.4, thick + low.tongue_h + 1.2], [yp(low.tongue_h + 1.2) - low.tongue_t, thick + low.tongue_h + 1.2], [yp(2.5) - low.tongue_t, thick + 2.5]]) }
+  back_thinning = cut(back_thin_side, depth: low.tongue_w + 2.4, both: true)
+  sketch side_thin_plan on xz {
+    thin = polygon([[xf(0) - low.plug_t - 0.4, thick - 1], [xf(2.5) - low.plug_t - 0.4, thick + 2.5], [xf(low.tongue_h + 1.2) - low.plug_t - 0.4, thick + low.tongue_h + 1.2], [xf(low.tongue_h + 1.2) - low.tongue_t, thick + low.tongue_h + 1.2], [xf(2.5) - low.tongue_t, thick + 2.5]])
+    thins = thin + mirror(thin, across: y)
+  }
+  side_thinning = cut(side_thin_plan, depth: low.tongue_w + 2.4, both: true)
+  sketch back_slots on xz(5 - yp(0)) {
+    slots = slot(from: [low.tongue_w / 2 + 0.6, thick + 2.1], to: [low.tongue_w / 2 + 0.6, thick + low.tongue_h], width: 1.2) + slot(from: [-low.tongue_w / 2 - 0.6, thick + 2.1], to: [-low.tongue_w / 2 - 0.6, thick + low.tongue_h], width: 1.2) + rect(low.tongue_w + 2.4, 4.4, center: [0, thick + low.tongue_h + 1], corner: 2.1)
+  }
+  back_tongue = cut(back_slots, depth: 7)
+
+  // Buttons: the slope lets the next segment slide on, the flat underside keeps it from lifting off
+  let hb = low.button_h
+  sketch button_side on xz {
+    button_r = polygon([[xf(hb - 3.2) - 0.6, thick + hb - 3.2], [xf(hb - 3.2) + low.button_out, thick + hb - 3.2], [xf(hb + 0.4) + low.button_out, thick + hb + 0.4], [xf(hb + 3.6) - 0.2, thick + hb + 3.8], [xf(hb + 3.6) - 0.6, thick + hb + 3.8]])
+    button_l = button_r + mirror(button_r, across: y)
+  }
+  buttons = extrude(button_side, 9, both: true)
+
+  // The third button, in the middle of the back
+  sketch back_button_side on yz { button_b = polygon([[yp(hb - 3.2) - 0.6, thick + hb - 3.2], [yp(hb - 3.2) + low.button_out, thick + hb - 3.2], [yp(hb + 0.4) + low.button_out, thick + hb + 0.4], [yp(hb + 3.6) - 0.2, thick + hb + 3.8], [yp(hb + 3.6) - 0.6, thick + hb + 3.8]]) }
+  back_button = extrude(back_button_side, 9, both: true)
+
+  // Four low ribs touch the walls of the next segment close to its stiff corners, so that the joint does not rattle
+  let rib_x = w(low.spigot) / 2 - 10.1
+  sketch rib_side on yz(rib_x) {
+    rib_f = polygon([[-yp(3) + 0.6, thick + 3], [-yp(3) - low.rib_out, thick + 3], [-yp(low.spigot - 7) - low.rib_out, thick + low.spigot - 7], [-yp(low.spigot - 2) + 0.1, thick + low.spigot - 2], [-yp(low.spigot - 2) + 0.6, thick + low.spigot - 2]])
+    rib_b = rib_f + mirror(rib_f, across: y)
+  }
+  ribs = extrude(rib_side, 3, both: true)
+  sketch rib_side_2 on yz(-rib_x) {
+    rib_f = polygon([[-yp(3) + 0.6, thick + 3], [-yp(3) - low.rib_out, thick + 3], [-yp(low.spigot - 7) - low.rib_out, thick + low.spigot - 7], [-yp(low.spigot - 2) + 0.1, thick + low.spigot - 2], [-yp(low.spigot - 2) + 0.6, thick + low.spigot - 2]])
+    rib_b = rib_f + mirror(rib_f, across: y)
+  }
+  ribs_2 = extrude(rib_side_2, 3, both: true)
+
+  // Guards in front of the tongues, from when a bag of sand stood in here. Nothing touches them now
+  sketch guard_plan on xy(thick - 1) { guards = rect(2.4, 24, center: [low.w_bottom / 2 - 9.4, 0], corner: 0.8) + rect(2.4, 24, center: [9.4 - low.w_bottom / 2, 0], corner: 0.8) + rect(24, 2.4, center: [0, low.d_bottom / 2 - 9.4], corner: 0.8) }
+  guards = extrude(guard_plan, low.spigot + 1)
+
+  // Shallow seats for stick-on rubber feet
+  pad_seats = hole(plate.bottom, at: mirrored([[width / 2 - 18, front - 18], [width / 2 - 18, 18 - back]], across: y), d: 16.6, depth: 1)
+
+  // Center mark: lines up the paper or the robot with the camera
+  sketch mark_plan on plate.top { mark = slot(from: [0, -front + 6], to: [0, -front + 24], width: 1.6) + slot(from: [0, back - 24], to: [0, back - 6], width: 1.6) }
+  center_mark = cut(mark_plan, depth: 0.6)
+
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame pad_places = axis(pad_seats, at: plate.bottom)
+}

@@ -1,0 +1,24 @@
+partdown 2
+part "定焦摄像头模组 32×32" {
+  // From the seller's drawing. rough: the height of the two screw ears isn't given, so they are as high as the lens holder
+  mass 15 g
+  color "#50565c"
+  bought
+  designation "USB（UVC）摄像头模组，带 5 针 USB 线：定焦 32 × 32 mm，或者自动对焦 30 × 25 mm"
+  // Seen from the lens side, with the top of the picture toward +y
+  sketch board_plan on xy { outline = rect(32, 32, corner: 0.8) - repeat(circle(d: 3), at: grid(center: [0, 0], count: [2, 2], step: [28, 28])) }
+  board = extrude(board_plan, 1.6)
+  // Lens holder with an ear on each side
+  sketch holder_plan on board.top { outline = rect(17, 17, corner: 0.6) + slot(from: [-10, 0], to: [10, 0], width: 4.8) }
+  holder = extrude(holder_plan, 3.6)
+  // Barrel: the whole module is 18 high
+  sketch barrel_side on xz { half = polygon([[0, 5], [7, 5], [7, 9], [6.1, 9], [6.1, 13.1], [7, 13.1], [7, 17.4], [6.4, 18], [0, 18]]) }
+  barrel = revolve(barrel_side, axis: y)
+  sketch glass_plan on xy(18) { outline = circle(d: 9) }
+  glass = cut(glass_plan, depth: 1)
+  color glass.floor "#27406b"
+  // Flat 5-pin socket on the back. The plug goes in from the lower edge
+  sketch plug_plan on board.bottom { outline = rect(11.2, 4.7, center: [4.9, 13.65]) }
+  plug = extrude(plug_plan, 3.6)
+  frame back = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

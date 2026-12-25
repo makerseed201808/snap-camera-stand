@@ -1,0 +1,124 @@
+{
+ "title": "夹住底座：误压 2 kg",
+ "format": "2.127",
+ "target": 2,
+ "body": "base",
+ "dependsOn": [
+  "low",
+  "mid",
+  "mid2",
+  "top",
+  "mount",
+  "neck",
+  "arm",
+  "spare_arm_2",
+  "head"
+ ],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d1h81ij12166136261:0mlei,8io8f,98vst,ftixl qox61 tntfp 0.0595 103000 0 0 -53.8 593.8,kx05y 11tip j96i7 0.285 2170000 0 0 0.3 112,q7pe1,ruzf1 qvqed tntfp 0.16 713000 0 0 0.3 546.5,ryhdy,ssfip e11z5 tntfp 0.0583 282000 0 0 -83 606,talwn,uvh73 4gza5 tntfp 0.0506 188000 0 0 -215.4 642.5,v46oo qszzh ojeib 0.149 366000 304.3 118 -1.4 210.7,zjrcu,zs1sa yeu0f 7sonu 0.452 3040000 77 0 0.3 343",
+  "touchedWhenRun": [0,0,0,0,0,1,1,1,1,1],
+  "ranOn": "d1h81ij12166136261z 2509360550 136711598 [0,0,1] 77471183 2"
+ },
+ "partBox": [
+  [-110,-120,0],
+  [110,120,62]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "右夹头",
+   "faces": [
+    "plate flat [0,0,1] from [-107.5,-117.5,8] to [107.5,117.5,8] 0t7z-lpm3-73-@69vo"
+   ],
+   "between": {
+    "x": [45,65],
+    "y": [-100,-80]
+   }
+  },
+  {
+   "name": "左夹头",
+   "faces": [
+    "plate flat [0,0,1] from [-107.5,-117.5,8] to [107.5,117.5,8] 0t7z-lpm3-73-@69vo"
+   ],
+   "between": {
+    "x": [-65,-45],
+    "y": [-100,-80]
+   }
+  },
+  {
+   "name": "桌面",
+   "faces": [
+    "plate flat [0,0,-1] from [-109.4,-119.4,0] to [109.4,119.4,0] 0t7z-lpm3-98-@cva5"
+   ],
+   "rests": true,
+   "between": {
+    "y": [-119.4,-62]
+   }
+  },
+  {
+   "name": "另一边右脚垫",
+   "faces": [
+    "pad_seats flat [0,0,-1] from [83.7,93.7,1] to [100.3,110.3,1] 0t7z-seke-78-7gj7-8kjt-@hpna"
+   ],
+   "rests": true
+  },
+  {
+   "name": "另一边左脚垫",
+   "faces": [
+    "pad_seats flat [0,0,-1] from [-100.3,93.7,1] to [-83.7,110.3,1] 0t7z-bkrc-78-hsfg-ke0k-@jhac"
+   ],
+   "rests": true
+  }
+ ],
+ "forces": [
+  {
+   "name": "插头后上右",
+   "faces": [
+    "ribs flat [0,1,0.03] from [38.03,35.22,11] to [41.03,36.51,55] 0t7z-o4ff-100-bu7d-@4abs"
+   ],
+   "spot": [39.53,35.28,53],
+   "newtons": [0,-59.9,0],
+   "supports": false
+  },
+  {
+   "name": "插头后上左",
+   "faces": [
+    "ribs_2 flat [0,1,0.03] from [-41.03,35.22,11] to [-38.03,36.51,55] 0t7z-o4ff-100-1e2m-@pdht"
+   ],
+   "spot": [-39.53,35.28,53],
+   "newtons": [0,-59.9,0],
+   "supports": false
+  },
+  {
+   "name": "插头前下右",
+   "faces": [
+    "ribs flat [0,-1,0.03] from [38.03,-36.51,11] to [41.03,-35.22,55] 0t7z-m3x4-100-2cxy-@yaq5"
+   ],
+   "spot": [39.53,-36.42,14],
+   "newtons": [0,59.9,0],
+   "supports": false
+  },
+  {
+   "name": "插头前下左",
+   "faces": [
+    "ribs_2 flat [0,-1,0.03] from [-41.03,-36.51,11] to [-38.03,-35.22,55] 0t7z-m3x4-100-00o3-@xxi8"
+   ],
+   "spot": [-39.53,-36.42,14],
+   "newtons": [0,59.9,0],
+   "supports": false
+  },
+  {
+   "name": "立柱前沿",
+   "faces": [
+    "socket flat [0,0,1] from [-52.3,-39.3,8] to [52.3,39.3,8] 0t7z-lpm3-12-@h6mw"
+   ],
+   "spot": [0,-37.8,8],
+   "newtons": [0,0,-31.5],
+   "supports": false
+  }
+ ]
+}

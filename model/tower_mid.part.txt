@@ -1,0 +1,139 @@
+partdown 2
+part "立柱中间段（第二、第三段）" {
+  material "PETG"
+  color "#f1efe9"
+  made by print(walls: 6, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  use low = part("tower_low.part")
+  // Which of the four segments this is, counted from 0. The two in the middle differ only by the taper
+  param n: count = 1 in 1..2 "第几段（从 0 数起）"
+  let seg = low.seg
+  let foot_h = n * seg
+  let top_h = (n + 1) * seg
+  let w = formula(h, is: low.w_bottom - (low.w_bottom - low.w_top) * h / low.shoulder)
+  let d = formula(h, is: low.d_bottom - (low.d_bottom - low.d_top) * h / low.shoulder)
+  let section = formula(h, gx, gy, is: rect(w(h) - 2 * gx, d(h) - 2 * gy, corner: max(7 - min(gx, gy), 2)))
+
+  // The outer skin carries on the taper of the lower segment
+  sketch foot_plan on xy { outline = section(foot_h, 0, 0) }
+  sketch seam_plan on xy(seg) { outline = section(top_h, 0, 0) }
+  body = loft([foot_plan, seam_plan])
+  foot_edge = chamfer(edges(body.start, body.sides), 0.4)
+  seam_edge = chamfer(edges(body.end, body.sides), 0.6)
+
+  // The plug that the next segment slides over
+  let xf = formula(h, is: w(h) / 2 - low.wall - low.gap)
+  let yp = formula(h, is: d(h) / 2 - low.wall - low.gap)
+  sketch plug_low on xy(seg - 1) { outline = section(top_h - 1, low.wall + low.gap, low.wall + low.gap) }
+  sketch plug_high on xy(seg + low.spigot) { outline = section(top_h + low.spigot, low.wall + low.gap, low.wall + low.gap) }
+  plug = loft([plug_low, plug_high])
+  plug_lead = chamfer(edges(plug.end, plug.sides), 1)
+
+  // Hollow right through, open at the bottom to take the plug below
+  sketch cave_low on xy(-1) { outline = section(foot_h - 1, low.wall, low.wall) }
+  sketch cave_mid on xy(seg - 13) { outline = section(top_h - 13, low.wall, low.wall) }
+  sketch cave_neck on xy(seg - 4) { outline = section(top_h - 4, low.wall + low.gap + low.plug_t, low.wall + low.gap + low.plug_t) }
+  sketch cave_top on xy(seg + low.spigot + 1) { outline = section(top_h + low.spigot + 1, low.wall + low.gap + low.plug_t, low.wall + low.gap + low.plug_t) }
+  cave = cut(loft: [cave_low, cave_mid])
+  cave_shoulder = cut(loft: [cave_mid, cave_neck])
+  cave_mouth = cut(loft: [cave_neck, cave_top])
+  // Lead-in, so that the plug below finds its way in past the squashed first layer
+  mouth_lead = chamfer(edges(body.start, cave), 0.6)
+
+  // A springy tongue in each side of the plug. Above it the rim stays closed, so that the plug is a stiff box
+  sketch tongue_slots on yz(w(top_h) / 2 - low.wall - 0.05) {
+    slots = slot(from: [low.tongue_w / 2 + 0.6, seg + 2.1], to: [low.tongue_w / 2 + 0.6, seg + low.tongue_h], width: 1.2) + slot(from: [-low.tongue_w / 2 - 0.6, seg + 2.1], to: [-low.tongue_w / 2 - 0.6, seg + low.tongue_h], width: 1.2) + rect(low.tongue_w + 2.4, 4.4, center: [0, seg + low.tongue_h + 1], corner: 2.1)
+  }
+  tongues = cut(tongue_slots, depth: low.plug_t + 1.4)
+  tongues_left = mirror(tongues, across: yz)
+
+  // A third tongue in the back. The thick walls of the plug are thinned behind each tongue, so that it bends easily
+  sketch back_thin_side on yz { thin = polygon([[yp(top_h) - low.plug_t - 0.4, seg - 1], [yp(top_h + 2.5) - low.plug_t - 0.4, seg + 2.5], [yp(top_h + low.tongue_h + 1.2) - low.plug_t - 0.4, seg + low.tongue_h + 1.2], [yp(top_h + low.tongue_h + 1.2) - low.tongue_t, seg + low.tongue_h + 1.2], [yp(top_h + 2.5) - low.tongue_t, seg + 2.5]]) }
+  back_thinning = cut(back_thin_side, depth: low.tongue_w + 2.4, both: true)
+  sketch side_thin_plan on xz {
+    thin = polygon([[xf(top_h) - low.plug_t - 0.4, seg - 1], [xf(top_h + 2.5) - low.plug_t - 0.4, seg + 2.5], [xf(top_h + low.tongue_h + 1.2) - low.plug_t - 0.4, seg + low.tongue_h + 1.2], [xf(top_h + low.tongue_h + 1.2) - low.tongue_t, seg + low.tongue_h + 1.2], [xf(top_h + 2.5) - low.tongue_t, seg + 2.5]])
+    thins = thin + mirror(thin, across: y)
+  }
+  side_thinning = cut(side_thin_plan, depth: low.tongue_w + 2.4, both: true)
+  sketch back_slots on xz(5 - yp(top_h)) {
+    slots = slot(from: [low.tongue_w / 2 + 0.6, seg + 2.1], to: [low.tongue_w / 2 + 0.6, seg + low.tongue_h], width: 1.2) + slot(from: [-low.tongue_w / 2 - 0.6, seg + 2.1], to: [-low.tongue_w / 2 - 0.6, seg + low.tongue_h], width: 1.2) + rect(low.tongue_w + 2.4, 4.4, center: [0, seg + low.tongue_h + 1], corner: 2.1)
+  }
+  back_tongue = cut(back_slots, depth: 7)
+
+  // Buttons: the slope lets the next segment slide on, the flat underside keeps it from lifting off
+  let hb = low.button_h
+  sketch button_side on xz {
+    button_r = polygon([[xf(top_h + hb - 3.2) - 0.6, seg + hb - 3.2], [xf(top_h + hb - 3.2) + low.button_out, seg + hb - 3.2], [xf(top_h + hb + 0.4) + low.button_out, seg + hb + 0.4], [xf(top_h + hb + 3.6) - 0.2, seg + hb + 3.8], [xf(top_h + hb + 3.6) - 0.6, seg + hb + 3.8]])
+    button_l = button_r + mirror(button_r, across: y)
+  }
+  buttons = extrude(button_side, 9, both: true)
+
+  // The third button, in the middle of the back
+  sketch back_button_side on yz { button_b = polygon([[yp(top_h + hb - 3.2) - 0.6, seg + hb - 3.2], [yp(top_h + hb - 3.2) + low.button_out, seg + hb - 3.2], [yp(top_h + hb + 0.4) + low.button_out, seg + hb + 0.4], [yp(top_h + hb + 3.6) - 0.2, seg + hb + 3.8], [yp(top_h + hb + 3.6) - 0.6, seg + hb + 3.8]]) }
+  back_button = extrude(back_button_side, 9, both: true)
+
+  // Four low ribs touch the walls of the next segment close to its stiff corners, so that the joint does not rattle
+  let rib_x = w(top_h + low.spigot) / 2 - 10.1
+  sketch rib_side on yz(rib_x) {
+    rib_f = polygon([[-yp(top_h + 3) + 0.6, seg + 3], [-yp(top_h + 3) - low.rib_out, seg + 3], [-yp(top_h + low.spigot - 7) - low.rib_out, seg + low.spigot - 7], [-yp(top_h + low.spigot - 2) + 0.1, seg + low.spigot - 2], [-yp(top_h + low.spigot - 2) + 0.6, seg + low.spigot - 2]])
+    rib_b = rib_f + mirror(rib_f, across: y)
+  }
+  ribs = extrude(rib_side, 3, both: true)
+  sketch rib_side_2 on yz(-rib_x) {
+    rib_f = polygon([[-yp(top_h + 3) + 0.6, seg + 3], [-yp(top_h + 3) - low.rib_out, seg + 3], [-yp(top_h + low.spigot - 7) - low.rib_out, seg + low.spigot - 7], [-yp(top_h + low.spigot - 2) + 0.1, seg + low.spigot - 2], [-yp(top_h + low.spigot - 2) + 0.6, seg + low.spigot - 2]])
+    rib_b = rib_f + mirror(rib_f, across: y)
+  }
+  ribs_2 = extrude(rib_side_2, 3, both: true)
+
+  // Windows that the buttons of the plug below click into, each in a shallow dish for a fingertip
+  sketch window_plan on yz { window = rect(9.8, 7.8, center: [0, low.button_h + 0.5], corner: 0.6) }
+  windows = cut(window_plan)
+  sketch dish_r_plan on body.side(outline.right) at [w(foot_h + low.button_h) / 2, 0, low.button_h + 0.5] { dish = circle(d: 18) }
+  dish_right = cut(dish_r_plan, depth: 1)
+  sketch dish_l_plan on body.side(outline.left) at [-w(foot_h + low.button_h) / 2, 0, low.button_h + 0.5] { dish = circle(d: 18) }
+  dish_left = cut(dish_l_plan, depth: 1)
+  sketch window_back_plan on xz(low.wall + 1 - d(foot_h + low.button_h) / 2) { window = rect(9.8, 7.8, center: [0, low.button_h + 0.5], corner: 0.6) }
+  window_back = cut(window_back_plan, depth: low.wall + 3)
+  sketch dish_b_plan on body.side(outline.top) at [0, d(foot_h + low.button_h) / 2, low.button_h + 0.5] { dish = circle(d: 18) }
+  dish_back = cut(dish_b_plan, depth: 1)
+
+  // Dots on the front tell the segments apart: 1 is the lowest, 4 the highest
+  sketch dot_plan on body.side(outline.bottom) at [0, 0 - d(foot_h + 14) / 2, 14] { dots = repeat(circle(d: 3.4), at: row(from: [-3.5 * n, 0], to: [3.5 * n, 0], count: n + 1)) }
+  number_dots = cut(dot_plan, depth: 0.6)
+
+  // Mounting rail on the front: the hinge seat slides in from above, down to the stop, until it clicks
+  // hp is the height of the hinge axis on this segment, yo its place in front of the tower
+  param hp: length = 129 in 95..129 "挂点高度（铰链轴，离本段底面）"
+  let yo = 0 - d(foot_h + hp + low.rail_foot) / 2 - low.rail_back - low.rail_floor
+  let ri = 1.4 - d(foot_h + hp + low.rail_foot - 14) / 2
+  sketch rail_side on yz { rail = polygon([[yo + low.rail_front, hp + low.rail_top], [yo + low.rail_front, hp + low.rail_foot - 3], [ri, hp + low.rail_foot - 3 - (ri - yo - low.rail_front)], [1.4 - d(foot_h + hp + low.rail_top) / 2, hp + low.rail_top]]) }
+  rail = extrude(rail_side, 2 * low.rail_half + 9.6, both: true)
+  rail_edges = chamfer(edges(rail.front, rail.start + rail.end), 2)
+  let tee = formula(e, is: polygon([[0 - low.rail_half - e, yo + low.rail_lip - e], [0 - low.rail_slot - e - 1.2, yo + low.rail_lip - e], [0 - low.rail_slot - e, yo + low.rail_lip - e - 1.2], [0 - low.rail_slot - e, yo + low.rail_front - 2], [low.rail_slot + e, yo + low.rail_front - 2], [low.rail_slot + e, yo + low.rail_lip - e - 1.2], [low.rail_slot + e + 1.2, yo + low.rail_lip - e], [low.rail_half + e, yo + low.rail_lip - e], [low.rail_half + e, yo + low.rail_floor], [0 - low.rail_half - e, yo + low.rail_floor]]))
+  sketch channel_plan on xy(hp + low.rail_top) { channel = tee(0) }
+  channel = cut(channel_plan, depth: low.rail_top - low.rail_foot)
+  // Wider mouth, so that the seat finds its way in
+  sketch mouth_wide on xy(hp + low.rail_top) { mouth = tee(1) }
+  sketch mouth_narrow on xy(hp + low.rail_top - 2) { mouth = tee(0) }
+  rail_mouth = cut(loft: [mouth_narrow, mouth_wide])
+  // Pocket behind the lips, that the two catches of the seat click into
+  sketch pocket_side on yz { pocket = rect(low.rail_lip - low.rail_front - 1.6, 6.1, center: [yo + (low.rail_lip + low.rail_front + 2) / 2, hp + low.rail_catch - 2.75]) }
+  catch_pocket = cut(pocket_side, depth: 2 * low.rail_half, both: true)
+
+  // Cable cleat on the back: the cable snaps into the slot, spare cable winds round the two horns
+  // why: the user wants it at the back, so that the cable can go to a device on the left or on the right
+  let hh = 116
+  let yb = d(foot_h + hh) / 2
+  sketch cleat_side on yz { hook = polygon([[yb - 1.4, hh], [yb - 1.4, hh - 21.4], [yb + 15, hh - 5], [yb + 15, hh + 8], [yb + 11, hh + 8], [yb + 11, hh]], corner: [0, 0, 1.5, 1.5, 1.5, 1.5]) }
+  cleat = extrude(cleat_side, 28, both: true)
+  sketch cleat_gap on xy(hh + 9) { middle = rect(14, 8, center: [0, yb + 14]) }
+  cleat_horns = cut(cleat_gap, depth: 9)
+  sketch cleat_slot on xy(hh + 9) { slot_shape = circle(d: low.cable_d, center: [0, yb + 6.5]) + rect(low.cable_d - 1.6, 12, center: [0, yb + 12.5]) }
+  cleat_clip = cut(cleat_slot, depth: 32)
+
+  frame print_bed = place(body.bottom, at: [w(foot_h) / 2 - 1.2, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seam = place(origin: [0, 0, seg], z: [0, 0, 1], x: [1, 0, 0])
+  frame dock = place(origin: [0, yo, hp], z: [0, 0, 1], x: [1, 0, 0])
+}

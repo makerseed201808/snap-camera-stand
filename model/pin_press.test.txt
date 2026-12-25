@@ -1,0 +1,52 @@
+{
+ "title": "插销：误压 2 kg",
+ "format": "2.118",
+ "target": 2,
+ "body": "pin",
+ "dependsOn": [
+  "neck",
+  "arm",
+  "mount",
+  "head"
+ ],
+ "partMaterial": "PETG",
+ "partMade": {
+  "formedBy": "",
+  "others": "d11mbuy42166136261:0mlei,8io8f,98vst,ftixl gffo7 1t528 0.0595 156000 0 4.5 -4.2 -25,kx05y,ojxsz,q7pe1,ruzf1,ryhdy,ssfip di0h5 jf754 0.0583 164000 0 -26.9 0 -25,uvh73 phu84 tntfp 0.0506 75000 0 -164.3 1 -25,v46oo tu6ma ojeib 0.149 581000 304.3 154.2 -360.7 93,wz857,zjrcu,zs1sa",
+  "touchedWhenRun": [1,0]
+ },
+ "partBox": [
+  [-17.4,-17.4,-49.8],
+  [17.4,17.4,14]
+ ],
+ "partUp": [-0.259,0.966,0],
+ "down": [0,0,0],
+ "seconds": 5,
+ "clamps": [
+  {
+   "name": "铰链座的齿",
+   "faces": [
+    "star flat [0.32,-0.95,0] from [11.8,-0.98,-19.46] to [13.21,-0.5,0.2] 0t7z-lp7b-102-oc0h-0jhr-@zplq",
+    "star flat [0.9,-0.44,0] from [9.04,7.65,-19.46] to [9.69,8.99,0.2] 0t7z-5d2p-108-shxr-nwjx-@0dxl",
+    "star flat [0.95,0.32,0] from [0.5,11.8,-19.46] to [0.98,13.21,0.2] 0t7z-q9qj-102-9zha-z0su-@1kuo",
+    "star flat [0.44,0.9,0] from [-8.99,9.04,-19.46] to [-7.65,9.69,0.2] 0t7z-8sm5-108-2xlm-c4rk-@xoc6",
+    "star flat [-0.32,0.95,0] from [-13.21,0.5,-19.46] to [-11.8,0.98,0.2] 0t7z-k4dz-102-90b7-g4sj-@y2n7",
+    "star flat [-0.9,0.44,0] from [-9.69,-8.99,-19.46] to [-9.04,-7.65,0.2] 0t7z-btwd-108-cj93-w64l-@wvq4",
+    "star flat [-0.95,-0.32,0] from [-0.98,-13.21,-19.46] to [-0.5,-11.8,0.2] 0t7z-6prf-102-ibfk-61i0-@u3kx",
+    "star flat [-0.44,-0.9,0] from [7.65,-9.69,-19.46] to [8.99,-9.04,0.2] 0t7z-ml3l-108-k7ss-02p8-@zup3"
+   ],
+   "between": {
+    "z": [-19.4,-12.2]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "扭矩",
+   "faces": [
+    "knob flat [0,0,1] from [-16.2,-16.2,14] to [16.2,16.2,14] 0t7z-lpm3-78-@gooz"
+   ],
+   "torque_Nmm": [0,0,4409]
+  }
+ ]
+}
